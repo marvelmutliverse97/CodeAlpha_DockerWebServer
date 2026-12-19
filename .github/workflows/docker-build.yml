@@ -1,0 +1,25 @@
+name: Docker Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t codealpha-webserver:latest .
+
+      - name: Test Docker container
+        run: |
+          docker run -d --name codealpha-test -p 8080:80 codealpha-webserver:latest
+          sleep 5
+          curl --fail http://localhost:8080
+          docker stop codealpha-test
